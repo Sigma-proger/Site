@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ topic.name }} — SatisForum{% endblock %}
+
+{% block content %}
+	<nav class="breadcrumbs">
+		<a href="{{ url_for('index') }}">Розділи</a> / <span>{{ topic.name }}</span>
+	</nav>
+	<h2 class="page-title">{{ topic.name }}</h2>
+
+	{% for t in threads %}
+		<section class="topic">
+			<a href="{{ url_for('thread', thread_id=t.id) }}">
+				<span>
+					{{ t.name }}
+					<small class="meta">{{ t.author }}, {{ t.created[:10] }}</small>
+				</span>
+				<span class="count">повідомлень: {{ t.posts }}</span>
+			</a>
+		</section>
+	{% else %}
+		<p class="empty">У цьому розділі ще немає тем. Створіть першу.</p>
+	{% endfor %}
+
+	{% if user %}
+		<form class="forum-form" method="post" action="{{ url_for('new_thread', topic_id=topic.id) }}">
+			<h3>Нова тема</h3>
+			<input type="text" name="title" maxlength="120" placeholder="Заголовок" required>
+			<textarea name="content" maxlength="5000" placeholder="Текст першого повідомлення" required></textarea>
+			<button class="btn" type="submit">Створити тему</button>
+		</form>
+	{% else %}
+		<p class="empty"><a href="{{ url_for('login') }}">Увійдіть</a>, щоб створити тему.</p>
+	{% endif %}
+{% endblock %}

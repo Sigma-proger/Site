@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Teko:wght@500;600&display=swap" rel="stylesheet">
+	<link rel="stylesheet" type="text/css" href="{{ url_for('index_css') }}">
+	<title>{% block title %}SatisForum{% endblock %}</title>
+</head>
+
+<body>
+	<header class="site-header">
+		<div class="container">
+			<div class="logo">
+				<a href="{{ url_for('index') }}">
+					<canvas id="logoCanvas" width="140" height="32"></canvas>
+					<script>
+						const canvas = document.getElementById('logoCanvas');
+						const ctx = canvas.getContext('2d');
+						function drawLogo() {
+							ctx.clearRect(0, 0, canvas.width, canvas.height);
+							ctx.font = 'bold 24px Inter, sans-serif';
+							ctx.textBaseline = 'middle';
+							const startX = 8, centerY = canvas.height / 2;
+							ctx.fillStyle = '#FA9549';
+							ctx.fillText('Satis', startX, centerY);
+							const w = ctx.measureText('Satis').width;
+							ctx.fillStyle = '#1B2234';
+							ctx.fillText('Forum', startX + w, centerY);
+						}
+						drawLogo();
+						document.fonts.ready.then(drawLogo);
+					</script>
+				</a>
+			</div>
+
+			<nav id="navigation">
+				<a href="https://satisfactory.wiki.gg/">Wiki</a>
+				<a href="{{ url_for('index') }}">Розділи</a>
+			</nav>
+
+			<div id="auth-buttons">
+				{% if user %}
+					<span class="user-name">{{ user.username }}</span>
+					<a href="{{ url_for('logout') }}">Вийти</a>
+				{% else %}
+					<a href="{{ url_for('login') }}">Увійти</a>
+					<a href="{{ url_for('registration') }}">Реєстрація</a>
+				{% endif %}
+			</div>
+		</div>
+	</header>
+
+	{% block hero %}{% endblock %}
+
+	<main class="page {% block main_class %}{% endblock %}">
+		{% for message in get_flashed_messages() %}
+			<div class="flash">{{ message }}</div>
+		{% endfor %}
+		{% block content %}{% endblock %}
+	</main>
+</body>
+</html>

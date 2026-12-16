@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block main_class %}wide{% endblock %}
+
+{% block hero %}
+	<section class="hero" style="background-image: linear-gradient(90deg, rgba(10,14,20,.94) 0%, rgba(10,14,20,.72) 55%, rgba(10,14,20,.4) 100%), url('{{ url_for('site_assets', filename='background.jpg') }}');">
+		<div class="hero-inner">
+			<h1>Будуємо Satisfactory разом</h1>
+			<p>Діліться кресленнями, розбирайте логістику та енергосистеми й питайте поради в інших піонерів.</p>
+
+			<div class="hero-actions">
+				<a class="btn" href="#sections">Обрати розділ</a>
+				{% if not user %}
+					<a class="btn btn-ghost" href="{{ url_for('registration') }}">Приєднатися</a>
+				{% endif %}
+			</div>
+
+			<div class="hero-stats">
+				<div><strong>{{ stats.threads }}</strong><span>тем</span></div>
+				<div><strong>{{ stats.posts }}</strong><span>повідомлень</span></div>
+				<div><strong>{{ stats.members }}</strong><span>піонерів</span></div>
+			</div>
+		</div>
+	</section>
+{% endblock %}
+
+{% block content %}
+	<div class="home-grid" id="sections">
+		<section>
+			<h2 class="section-title">Розділи</h2>
+
+			<div class="section-list">
+				{% for topic in topics %}
+					<a class="section-card" href="{{ url_for('topic', topic_id=topic.id) }}">
+						<div class="section-main">
+							<h3>{{ topic.name }}</h3>
+							<p>{% if topic.last_name %}Остання тема: {{ topic.last_name }}{% else %}Тем ще немає, можна почати першою{% endif %}</p>
+						</div>
+						<div class="section-numbers">
+							<div><strong>{{ topic.threads }}</strong><span>тем</span></div>
+							<div><strong>{{ topic.posts }}</strong><span>повідомлень</span></div>
+						</div>
+					</a>
+				{% endfor %}
+			</div>
+
+			{% if user and user.is_admin %}
+				<form class="forum-form" method="post" action="{{ url_for('new_topic') }}">
+					<h3>Новий розділ</h3>
+					<input type="text" name="name" maxlength="80" placeholder="Назва розділу" required>
+					<button class="btn" type="submit">Створити розділ</button>
+				</form>
+			{% endif %}
+		</section>
+
+		<aside>
+			<h2 class="section-title">Нещодавно обговорюють</h2>
+			<ul class="recent">
+				{% for r in recent %}
+					<li>
+						<a href="{{ url_for('thread', thread_id=r.id) }}">{{ r.name }}</a>
+						<small>{{ r.topic_name }}, {{ r.author }}</small>
+					</li>
+				{% else %}
+					<li class="recent-empty">Обговорень ще немає. Створіть першу тему в будь-якому розділі.</li>
+				{% endfor %}
+			</ul>
+
+			{% if not user %}
+				<div class="join-card">
+					<h3>Маєте свій завод?</h3>
+					<p>Зареєструйтесь, щоб створювати теми й відповідати іншим.</p>
+					<a class="btn" href="{{ url_for('registration') }}">Зареєструватися</a>
+				</div>
+			{% endif %}
+		</aside>
+	</div>
+{% endblock %}

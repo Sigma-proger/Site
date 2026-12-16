@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{{ thread.name }} — SatisForum{% endblock %}
+
+{% block content %}
+	<nav class="breadcrumbs">
+		<a href="{{ url_for('index') }}">Розділи</a> /
+		<a href="{{ url_for('topic', topic_id=thread.topicID) }}">{{ thread.topic_name }}</a> /
+		<span>{{ thread.name }}</span>
+	</nav>
+	<h2 class="page-title">{{ thread.name }}</h2>
+
+	{% for p in posts %}
+		<article class="post" id="post-{{ p.id }}">
+			<div class="post-head">
+				<strong>{{ p.author }}</strong>
+				{% if p.is_admin %}<span class="badge">адмін</span>{% endif %}
+				<span class="meta">{{ p.created[:16] }}</span>
+			</div>
+			<div class="post-body">{{ p.content }}</div>
+			{% if can_edit(p.authorID) %}
+				<form method="post" action="{{ url_for('delete_post', post_id=p.id) }}"
+				      onsubmit="return confirm('Видалити це повідомлення?')">
+					<button class="btn-link" type="submit">Видалити</button>
+				</form>
+			{% endif %}
+		</article>
+	{% endfor %}
+
+	{% if user %}
+		<form class="forum-form" method="post" action="{{ url_for('reply', thread_id=thread.id) }}">
+			<h3>Ваша відповідь</h3>
+			<textarea name="content" maxlength="5000" placeholder="Напишіть повідомлення" required></textarea>
+			<button class="btn" type="submit">Відповісти</button>
+		</form>
+	{% else %}
+		<p class="empty"><a href="{{ url_for('login') }}">Увійдіть</a>, щоб відповісти.</p>
+	{% endif %}
+
+	{% if can_edit(thread.authorID) %}
+		<form class="thread-actions" method="post" action="{{ url_for('delete_thread', thread_id=thread.id) }}"
+		      onsubmit="return confirm('Видалити всю тему разом з повідомленнями?')">
+			<button class="btn-link" type="submit">Видалити тему</button>
+		</form>
+	{% endif %}
+{% endblock %}
